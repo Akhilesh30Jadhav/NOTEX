@@ -9,13 +9,29 @@ export const getProfile = async (req, res, next) => {
     });
     if (!user) { res.status(404); throw new Error('User not found'); }
 
-    const uploadCount = await prisma.material.count();
+    const uploadCount = await prisma.material.count({ where: { uploadedById: userId } });
     const downloadCount = await prisma.download.count({ where: { userId } });
     const reviewCount = await prisma.review.count({ where: { userId } });
 
+    const uploads = await prisma.material.findMany({
+      where: { uploadedById: userId },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+      select: { id: true, title: true, subject: true, createdAt: true, file_name: true }
+    });
+
+    const downloads = await prisma.download.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+      include: { material: { select: { id: true, title: true, subject: true, file_name: true } } }
+    });
+
     res.json({
       user,
-      stats: { uploads: uploadCount, downloads: downloadCount, reviews: reviewCount }
+      stats: { uploads: uploadCount, downloads: downloadCount, reviews: reviewCount },
+      uploads,
+      downloads
     });
   } catch (err) { next(err); }
 };

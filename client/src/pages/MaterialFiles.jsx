@@ -28,7 +28,12 @@ const TITLE_OVERRIDES = {
 /* ----------------------------------------------------------------------- */
 
 /* small utils */
-const extFromPath = (p="") => (p.split("?")[0].split("#")[0].split(".").pop() || "").toLowerCase();
+const extFromPath = (p = "") => {
+  const clean = p.split("?")[0].split("#")[0];
+  const name = clean.split("/").pop() || "";
+  if (!name.includes(".")) return "";
+  return name.split(".").pop().toLowerCase();
+};
 const iconFor = (p) => {
   const ext = extFromPath(p);
   if (["pdf"].includes(ext)) return "📄";
@@ -46,6 +51,25 @@ const chipColorFor = (p) => {
   if (["xls","xlsx","csv"].includes(ext)) return { bg: "#dcfce7", text: "#166534", label: "XLS" };
   if (["zip","rar","7z"].includes(ext)) return { bg: "#f3e8ff", text: "#6b21a8", label: "ZIP" };
   return { bg: "#e5e7eb", text: "#374151", label: ext.toUpperCase() || "FILE" };
+};
+
+const cloudinaryDownloadUrl = (url, filename) => {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.includes('res.cloudinary.com')) return url;
+    if (!parsed.pathname.includes('/raw/upload/')) return url;
+    const safeName = filename ? filename.replace(/[^a-zA-Z0-9._-]/g, '_') : '';
+    const attachment = safeName ? `fl_attachment:${safeName}` : 'fl_attachment';
+    parsed.pathname = parsed.pathname.replace('/raw/upload/', `/raw/upload/${attachment}/`);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+};
+
+const apiDownloadUrl = (materialId) => {
+  const base = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  return `${base}/api/materials/${materialId}/download`;
 };
 
 export default function MaterialFiles() {
@@ -197,6 +221,9 @@ export default function MaterialFiles() {
           ) : files.map((f, i) => {
               const display = TITLE_OVERRIDES[f.path] || f.title || prettyTitle(f);
               const typeChip = chipColorFor(f.path);
+              const extLabel = extFromPath(f.path);
+              const safeFileName = f.fileName && !f.fileName.includes('/') ? f.fileName : null;
+              const displayName = safeFileName ? prettyTitle(safeFileName) : 'Uploaded file';
               return (
                 <div key={f.path || i} style={styles.row(isMobile, i === 0)}>
                   <div style={styles.leftInfo}>
@@ -204,9 +231,8 @@ export default function MaterialFiles() {
 
                     <div style={{ minWidth: 0 }}>
                       <div style={styles.fileTitle}>
-                        {display}
+                        {displayName}
                       </div>
-                      <div style={styles.filePath(isMobile)}>{f.path}</div>
                     </div>
 
                     {/* file type chip */}
@@ -227,21 +253,25 @@ export default function MaterialFiles() {
                   </div>
 
                   <div style={styles.actions(isMobile)}>
-                    <GradientButton
-                      onClick={() => copy(new URL(f.path, window.location.origin).toString(), f.path)}
-                      variant="variant"
-                      className="px-3 py-1.5 min-w-0 text-xs"
-                      aria-label="Copy link"
-                      title="Copy link"
-                    >
-                      {copiedKey === f.path ? "Copied!" : "Copy link"}
-                    </GradientButton>
-                    <a href={f.path} target="_blank" rel="noreferrer" style={styles.btnOutline(isMobile)}>
-                      View
-                    </a>
-                    <a href={f.path} download style={styles.btnSolid(isMobile)}>
-                      Download
-                    </a>
+                    {(() => {
+                      const href = f.isExternal ? f.path : new URL(f.path, window.location.origin).toString();
+                      const filename = f.fileName
+                        ? f.fileName
+                        : `${display}${extFromPath(f.path) ? `.${extFromPath(f.path)}` : ''}`;
+                      const downloadHref = f.materialId
+                        ? apiDownloadUrl(f.materialId)
+                        : (f.isExternal ? cloudinaryDownloadUrl(href, filename) : href);
+                      return (
+                        <>
+                          <a href={href} target="_blank" rel="noreferrer" style={styles.btnOutline(isMobile)}>
+                            View
+                          </a>
+                          <a href={downloadHref} download={filename} style={styles.btnSolid(isMobile)}>
+                            Download
+                          </a>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               );
@@ -413,7 +443,14 @@ const styles = {
     textOverflow: "ellipsis",
     maxWidth: "100%"
   },
-  filePath: (isMobile) => ({ fontSize: isMobile ? 11 : 12, color: "#64748b", wordBreak: "break-all" }),
+  filePath: (isMobile) => ({
+    fontSize: isMobile ? 11 : 12,
+    color: "#64748b",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    maxWidth: isMobile ? 160 : 320,
+  }),
   actions: (isMobile) => ({
     display: "flex",
     gap: 8,

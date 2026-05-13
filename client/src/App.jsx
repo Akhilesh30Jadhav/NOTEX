@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext.jsx';
-import { ThemeProvider, useTheme } from './context/ThemeContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -13,8 +14,8 @@ import Contact from './pages/Contact.jsx';
 import MaterialFiles from "./pages/MaterialFiles.jsx";
 import Home from './pages/Home.jsx';
 import ResourcesLite from "./pages/ResourcesLite.jsx";
-import { Header1 } from '@/components/ui/header';
-import AnoAI from '@/components/ui/animated-shader-background';
+import Navbar from './components/Navbar.jsx';
+import AnoAI from './components/ui/animated-shader-background';
 
 // New feature pages
 import Profile from './pages/Profile.jsx';
@@ -31,28 +32,13 @@ import Notifications from './pages/Notifications.jsx';
 import Calendar from './pages/Calendar.jsx';
 import AISummarizer from './pages/AISummarizer.jsx';
 import AIQuiz from './pages/AIQuiz.jsx';
+import NotFound from './pages/NotFound.jsx';
 
-function Navbar() {
-  const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
 
-  const handleLogout = () => {
-    logout();
-    window.location.href = '/login';
-  };
-
-  return (
-    <Header1
-      user={user}
-      theme={theme}
-      onToggleTheme={toggleTheme}
-      onLogout={handleLogout}
-    />
-  );
-}
 
 export default function App() {
   return (
+    <ToastProvider>
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
@@ -92,10 +78,12 @@ export default function App() {
 
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
+    </ToastProvider>
   );
 }

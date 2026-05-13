@@ -179,17 +179,14 @@ export default function Home() {
           margin: '0 auto'
         }}>
           <SimpleFeatureCard
-            icon="📚"
             title="Quality Resources"
             description="Curated PDFs, notes, lab manuals, and study materials organized by semester."
           />
           <SimpleFeatureCard
-            icon="🔍"
             title="Smart Filtering"
             description="Find exactly what you need - filter by branch, year, semester, and file type."
           />
           <SimpleFeatureCard
-            icon="📝"
             title="Previous Year Papers"
             description="Access question papers from past exams to prepare effectively for your tests."
           />
@@ -204,17 +201,14 @@ export default function Home() {
           margin: '1.5rem auto 0'
         }}>
           <SimpleFeatureCard
-            icon="🏗️"
             title="Organized by Semester"
             description="Materials are sorted by branch and semester so you never waste time searching."
           />
           <SimpleFeatureCard
-            icon="🤝"
             title="Community Driven"
             description="Students upload and share resources to help each other. Contribute and grow together."
           />
           <SimpleFeatureCard
-            icon="🔒"
             title="Secure & Private"
             description="Your data is protected with JWT authentication. Focus on learning, we handle the rest."
           />
@@ -350,7 +344,7 @@ function StatCard({ number, label, color }) {
   );
 }
 
-function SimpleFeatureCard({ icon, title, description }) {
+function SimpleFeatureCard({ title, description }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -370,19 +364,12 @@ function SimpleFeatureCard({ icon, title, description }) {
     >
       <GlowingEffect spread={40} glow={true} disabled={false} proximity={64} inactiveZone={0.01} borderWidth={2} />
       <div style={{
-        width: '3.5rem',
-        height: '3.5rem',
-        borderRadius: '8px',
-        background: '#18181b',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: '1.75rem',
-        marginBottom: '1.25rem',
-        border: '1px solid #27272a'
-      }}>
-        {icon}
-      </div>
+        width: '100%',
+        height: '4px',
+        borderRadius: '999px',
+        background: 'linear-gradient(90deg, rgba(129,140,248,0.8), rgba(129,140,248,0.15))',
+        marginBottom: '1.25rem'
+      }} />
       <h3 style={{
         fontSize: '1.25rem',
         fontWeight: 800,

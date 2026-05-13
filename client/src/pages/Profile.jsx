@@ -9,6 +9,8 @@ export default function Profile() {
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState({ uploads: 0, downloads: 0, reviews: 0 });
+  const [recentUploads, setRecentUploads] = useState([]);
+  const [recentDownloads, setRecentDownloads] = useState([]);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', bio: '', department: '', year: '' });
   const [isMobile, setIsMobile] = useState(false);
@@ -24,6 +26,8 @@ export default function Profile() {
     api.get('/profile/me').then(res => {
       setProfile(res.data.user);
       setStats(res.data.stats);
+      setRecentUploads(res.data.uploads || []);
+      setRecentDownloads(res.data.downloads || []);
       setForm({ name: res.data.user.name, bio: res.data.user.bio || '', department: res.data.user.department || '', year: res.data.user.year || '' });
     }).catch(() => {
       if (user) {
@@ -122,6 +126,28 @@ export default function Profile() {
           <div style={{ fontSize: '3rem', fontWeight: 900, color: '#818cf8' }}>{p.points || 0}</div>
           <div style={{ color: '#a1a1aa', fontSize: '1rem', fontWeight: 600 }}>Total Points</div>
         </div>
+
+        {/* Recent Activity */}
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '1.5rem', marginTop: '2rem' }}>
+          <ActivityCard
+            title="Recent uploads"
+            items={recentUploads.map(u => ({
+              id: u.id,
+              title: u.file_name || u.title || 'Untitled',
+              subtitle: u.subject || '—',
+              date: u.createdAt,
+            }))}
+          />
+          <ActivityCard
+            title="Recent downloads"
+            items={recentDownloads.map(d => ({
+              id: d.material?.id || d.id,
+              title: d.material?.file_name || d.material?.title || 'Untitled',
+              subtitle: d.material?.subject || '—',
+              date: d.createdAt,
+            }))}
+          />
+        </div>
       </div>
     </div>
   );
@@ -137,6 +163,37 @@ function ProfileStatCard({ icon, label, value, color }) {
       <div style={{ width: '50px', height: '50px', background: color, borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', margin: '0 auto 1rem' }}>{icon}</div>
       <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff' }}>{value}</div>
       <div style={{ color: '#a1a1aa', fontSize: '0.875rem', fontWeight: 600 }}>{label}</div>
+    </div>
+  );
+}
+
+function ActivityCard({ title, items }) {
+  return (
+    <div style={{
+      background: 'rgba(255,255,255,0.03)',
+      border: '1px solid rgba(255,255,255,0.08)',
+      borderRadius: '16px',
+      padding: '1.25rem',
+      minHeight: '220px'
+    }}>
+      <div style={{ color: '#a1a1aa', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.75rem' }}>{title}</div>
+      {items.length === 0 ? (
+        <div style={{ color: '#71717a', fontSize: '0.9rem' }}>No activity yet.</div>
+      ) : (
+        <div style={{ display: 'grid', gap: '0.65rem' }}>
+          {items.map(item => (
+            <div key={item.id} style={{
+              padding: '0.65rem 0.75rem',
+              borderRadius: '10px',
+              background: 'rgba(24,24,27,0.6)',
+              border: '1px solid rgba(39,39,42,0.6)'
+            }}>
+              <div style={{ color: '#fff', fontWeight: 600, fontSize: '0.95rem' }}>{item.title}</div>
+              <div style={{ color: '#a1a1aa', fontSize: '0.8rem' }}>{item.subtitle} • {new Date(item.date).toLocaleDateString()}</div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

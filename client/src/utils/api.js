@@ -11,9 +11,10 @@ class ApiClient {
 
 async request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const isFormData = options.body instanceof FormData;
   const config = {
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...options.headers,
     },
     ...options,
@@ -25,7 +26,14 @@ async request(endpoint, options = {}) {
 
   try {
     const response = await fetch(url, config);
-    
+
+    // Auto-logout on 401: token is expired / invalid
+    if (response.status === 401) {
+      this.logout();
+      window.dispatchEvent(new CustomEvent('auth:logout'));
+      throw new Error('Your session has expired. Please log in again.');
+    }
+
     // Don't try to parse empty responses
     let data = null;
     if (response.headers.get('content-length') !== '0' && response.status !== 204) {
@@ -43,10 +51,13 @@ async request(endpoint, options = {}) {
 
     return data;
   } catch (error) {
-    console.error('API request failed:', error);
+    if (!error.message?.includes('session has expired')) {
+      console.error('API request failed:', error);
+    }
     throw error;
   }
 }
+
 
 
 

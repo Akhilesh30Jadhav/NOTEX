@@ -13,19 +13,20 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
-    folder: 'student-portal-materials', // Folder name in Cloudinary
-    allowed_formats: ['pdf', 'doc', 'docx', 'ppt', 'pptx'], // Allowed file types
-    resource_type: 'raw' // Important for non-image files like PDFs
+    folder: 'student-portal-materials',
+    allowed_formats: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg', 'zip'],
+    resource_type: 'raw'
   }
 });
 
-// Create multer upload instance
-export const upload = multer({ 
+// Base multer instance — 50MB limit (admin gate enforced in route)
+export const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB file size limit
+    fileSize: 50 * 1024 * 1024 // 50MB
   }
 });
+
 
 // Export cloudinary instance
 export default cloudinary;

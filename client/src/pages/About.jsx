@@ -231,35 +231,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* Quote Section */}
-      <section style={{ padding: isMobile ? '3rem 1.5rem' : '5rem 2rem', textAlign: 'center', borderBottom: `1px solid ${borderColor}` }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <div style={{
-            fontSize: '3rem', marginBottom: '1.5rem', color: '#27272a'
-          }}>
-            "
-          </div>
-          <p style={{
-            fontSize: isMobile ? '1.25rem' : '1.5rem',
-            marginBottom: '2rem',
-            color: '#e4e4e7',
-            lineHeight: 1.6,
-            fontStyle: 'italic'
-          }}>
-            When I couldn't find the resources I needed, I decided to build a place where no student would have to struggle like I did. This platform is my way of giving back.
-          </p>
-          <div style={{
-            color: accentColor,
-            fontSize: '13px',
-            fontWeight: 600,
-            letterSpacing: '0.05em',
-            textTransform: 'uppercase'
-          }}>
-            — Akhilesh Jadhav, 2nd Year CSE-AIML
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section style={{ padding: isMobile ? '4rem 1.5rem' : '6rem 2rem', textAlign: 'center' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>

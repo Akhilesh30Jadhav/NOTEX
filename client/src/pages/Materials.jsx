@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import FileList from "../components/FileList";
+import { materialCatalog } from "../utils/materialCatalog";
 import { registerMaterials } from "../utils/materialsStore";
 import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { GradientButton } from '@/components/ui/gradient-button';
@@ -84,190 +85,118 @@ export default function Materials() {
   const fetchMaterials = async () => {
     try {
       setLoading(true);
-      
-     
-      const materialsData = [
-        {
-          _id: '1', title: 'Engineering Chemistry', subject: 'ES', branch: 'CSE AIML', year: '1st Year', semester: 'Semester 2', fileType: 'PDF', uploadedBy: { name: 'Admin' }, createdAt: new Date().toISOString(), downloadCount: 12
-        },
-        {
-          _id: '2', title: 'Engineering Mathematics II', subject: 'EM II', branch: 'CSE AIML', year: '1st Year', semester: 'Semester 2', fileType: 'PDF', uploadedBy: { name: 'Admin' }, createdAt: new Date().toISOString(), downloadCount: 8
-        },
-        {
-          _id: '20', title: 'Design and Analysis of Algorithms', subject: 'DAA', branch: 'CSE AIML', year: '2nd Year', semester: 'Semester 3', fileType: 'PDF', uploadedBy: { name: 'Admin' }, createdAt: new Date().toISOString(), downloadCount: 45,
-          file: '/materials/DAA-FULL.pdf',
-          files: [
-            { title: 'DAA_2024', path: '/materials/DAA_2024_MAY.pdf' },
-            { title: 'DAA_DEC_2022', path: '/materials/DAA_DEC_2022.pdf' },
-            { title: 'DAA LAB MANUAL', path: '/materials/DAA_Labmanual.pdf' },
-          ]
-        },
-        {
-          _id: '21', title: 'Database Management System', subject: 'DBMS', branch: 'CSE AIML', year: '2nd Year', semester: 'Semester 3', fileType: 'PDF', uploadedBy: { name: 'Admin' }, createdAt: new Date().toISOString(), downloadCount: 32,
-          file: '/materials/QB.pdf',
-          files: [
-            { title: 'DBMS_MAY_2024', path: '/materials/DBMS_MAY_2024.pdf' },
-            { title: 'DBMS_QB', path: '/materials/DBMS_QB.pdf' },
-          ]
-        },
-         {
-          _id: '3',
-          title: 'Data Structures and Algorithms',
-          subject: 'DSA',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 2',
-          fileType: 'PDF',
-          uploadedBy: { name: '-----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '4',
-          title: 'Digital Logic Design',
-          subject: 'DLD',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 2',
-          fileType: 'PPTX',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '5',
-          title: 'EC Lab ',
-          subject: 'Chemistry',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 2',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '6',
-          title: 'Data Structures LAB',
-          subject: 'DSA LAB',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 2',
-          fileType: 'DOCX',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '7',
-          title: 'DLD LAB',
-          subject: 'DLD',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 2',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        
-        
-      
-        {
-          _id: '13',
-          title: 'Engineering Mathematics I',
-          subject: 'DBMS',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '-----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '14',
-          title: 'Engineering Physics ',
-          subject: 'EP',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '15',
-          title: 'Structured Programming in C',
-          subject: 'SP',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '16',
-          title: 'Principles of Electronics Engineering',
-          subject: 'PEE',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '17',
-          title: 'English for Engineers',
-          subject: 'EE',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '18',
-          title: 'EP - LAB',
-          subject: 'EP',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
-        {
-          _id: '19',
-          title: 'PEE - LAB',
-          subject: 'PEE',
-          branch: 'CSE AIML',
-          year: '1st Year',
-          semester: 'Semester 1',
-          fileType: 'PDF',
-          uploadedBy: { name: '----' },
-          createdAt: new Date().toISOString(),
-          downloadCount: 0
-        },
 
-      ];
+      // ── Hardcoded library cards (your static materials) ──
+      const yearLabel = (year) => {
+        if (year === 1) return '1st Year';
+        if (year === 2) return '2nd Year';
+        if (year === 3) return '3rd Year';
+        if (year === 4) return '4th Year';
+        return year ? `${year} Year` : '—';
+      };
+      const hardcoded = materialCatalog.map((item) => ({
+        _id: item.id,
+        title: item.title,
+        subject: item.subject,
+        branch: item.branch,
+        year: yearLabel(item.year),
+        semester: item.semester,
+        fileType: item.fileType,
+        uploadedBy: { name: item.uploadedByName || 'Admin' },
+        createdAt: new Date().toISOString(),
+        downloadCount: item.downloadCount || 0,
+        file: item.file,
+        files: item.files,
+      }));
 
-      setMaterials(materialsData);
-      registerMaterials(materialsData);
+      // ── Fetch real uploaded materials from DB ──
+      const normalize = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+      let apiMaterials = [];
+      try {
+        const res = await api.get('/materials');
+        apiMaterials = (res.data || []).map(m => {
+          const yearLabel = m.year ? `${['1st','2nd','3rd','4th'][m.year - 1] || m.year} Year` : '—';
+          const nameExt = m.file_name?.split('.')?.pop()?.toUpperCase();
+          const urlExt = m.file_url?.split('.').pop()?.toUpperCase();
+          const fileType = nameExt || urlExt || 'PDF';
+          const safeFileName = m.file_name && !/https?:\/\//i.test(m.file_name) && !m.file_name.includes('/')
+            ? m.file_name
+            : null;
+          return {
+            _id: m.id,
+            title: m.title,
+            subject: m.subject || '—',
+            branch: m.department || 'CSE AIML',
+            year: yearLabel,
+            semester: '—',
+            fileType,
+            uploadedBy: { name: 'Uploaded' },
+            createdAt: m.createdAt,
+            downloadCount: m.downloads || 0,
+            file_url: m.file_url,
+            file_name: safeFileName,
+            _fromDB: true,
+          };
+        });
+      } catch {
+        // API unreachable — silently fall back to hardcoded only
+      }
+
+      // Merge uploaded files into matching cards (exact title match only)
+      const merged = [...hardcoded];
+      const findMatchIndex = (item) => merged.findIndex((card) => {
+        return normalize(card.title) === normalize(item.title);
+      });
+
+      apiMaterials.forEach((item) => {
+        if (!item.file_url) return;
+        const idx = findMatchIndex(item);
+        const fileEntry = {
+          title: item.file_name || item.title,
+          path: item.file_url,
+          fileName: item.file_name,
+          materialId: item._id,
+          isExternal: true,
+        };
+        if (idx >= 0) {
+          const target = merged[idx];
+          const existing = (target.files || []).some((f) => f.path === fileEntry.path);
+          if (!existing) {
+            target.files = [...(target.files || []), fileEntry];
+          }
+        } else {
+          merged.unshift({
+            _id: item._id,
+            title: item.title,
+            subject: item.subject,
+            branch: item.branch,
+            year: item.year,
+            semester: item.semester,
+            fileType: item.fileType,
+            uploadedBy: item.uploadedBy,
+            createdAt: item.createdAt,
+            downloadCount: item.downloadCount,
+            files: [fileEntry],
+            _fromDB: true,
+          });
+        }
+      });
+      const countFiles = (item) => {
+        const extra = item.file ? 1 : 0;
+        return (item.files?.length || 0) + extra;
+      };
+      const sorted = [...merged].sort((a, b) => countFiles(b) - countFiles(a));
+
+      setMaterials(sorted);
+      registerMaterials(sorted);
     } catch (error) {
       console.error('Error fetching materials:', error);
     } finally {
       setLoading(false);
     }
   };
+
+
 
   const branches = ['CSE', 'CSE AIML', 'CSE AIDS', 'CSE Business Studies'];
   const years = ['1st Year', '2nd Year', '3rd Year', '4th Year'];

@@ -11,7 +11,10 @@ const AnoAI = () => {
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
+    const baseRatio = prefersReduced ? 0.6 : 0.7;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio * baseRatio, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
 
@@ -92,12 +95,34 @@ const AnoAI = () => {
     scene.add(mesh);
 
     let frameId;
-    const animate = () => {
-      material.uniforms.iTime.value += 0.016;
-      renderer.render(scene, camera);
+    let lastTime = 0;
+    let isScrolling = false;
+    let scrollTimer;
+    const targetFps = prefersReduced ? 12 : 24;
+    const frameInterval = 1000 / targetFps;
+    const animate = (time = 0) => {
+      if (isScrolling) {
+        frameId = requestAnimationFrame(animate);
+        return;
+      }
+      if (time - lastTime >= frameInterval) {
+        const delta = (time - lastTime) / 1000;
+        material.uniforms.iTime.value += delta;
+        renderer.render(scene, camera);
+        lastTime = time;
+      }
       frameId = requestAnimationFrame(animate);
     };
-    animate();
+    frameId = requestAnimationFrame(animate);
+
+    const handleScroll = () => {
+      isScrolling = true;
+      if (scrollTimer) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false;
+      }, 120);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     const handleResize = () => {
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -105,9 +130,21 @@ const AnoAI = () => {
     };
     window.addEventListener('resize', handleResize);
 
+    const handleVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frameId);
+      } else {
+        lastTime = 0;
+        frameId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('visibilitychange', handleVisibility);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

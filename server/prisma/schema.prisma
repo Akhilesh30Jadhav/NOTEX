@@ -70,6 +70,7 @@ model User {
   noteDocs       NoteDoc[]        @relation("NoteOwner")
   collaborations NoteDoc[]        @relation("NoteCollaborators")
   downloads      Download[]
+  uploadedMaterials Material[] @relation("UserMaterials")
   forumPostUpvotes   ForumPost[]  @relation("ForumPostUpvotes")
   forumAnswerUpvotes ForumAnswer[] @relation("ForumAnswerUpvotes")
 }
@@ -83,6 +84,8 @@ model Material {
   year        Int?
   category    String?
   file_url    String?
+  file_name   String?
+  uploadedById String?
   tags        String[] @default([])
   downloads   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -92,6 +95,7 @@ model Material {
   bookmarks      Bookmark[]
   reviews        Review[]
   downloadRecords Download[]
+  uploadedBy     User? @relation("UserMaterials", fields: [uploadedById], references: [id], onDelete: SetNull)
 }
 
 model Bookmark {

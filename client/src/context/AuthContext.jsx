@@ -19,11 +19,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
-    
+
     if (token && savedUser) {
       setUser(JSON.parse(savedUser));
     }
     setLoading(false);
+
+    // Listen for token expiry events fired by api.js
+    const handleExpiry = () => setUser(null);
+    window.addEventListener('auth:logout', handleExpiry);
+    return () => window.removeEventListener('auth:logout', handleExpiry);
   }, []);
 
   const login = async (email, password) => {
